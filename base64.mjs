@@ -150,7 +150,8 @@ const btou = (b) => b.replace(re_btou, cb_btou);
  */
 const atobPolyfill = (asc) => {
     // console.log('polyfilled');
-    asc = asc.replace(/\s+/g, '');
+    // like atob, skip ASCII whitespace only
+    asc = asc.replace(/[\t\n\f\r ]+/g, '');
     // checked by hand: a regexp that matches the whole string overflows
     // the stack on large input (#200)
     const pad = asc.slice(-2) === '==' ? 2 : asc.slice(-1) === '=' ? 1 : 0;
