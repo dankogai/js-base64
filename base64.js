@@ -23,7 +23,7 @@
    *
    * @author Dan Kogai (https://github.com/dankogai)
    */
-  var version = '3.9.8';
+  var version = '3.9.9';
   /**
    * @deprecated use lowercase `version`.
    */
