@@ -65,6 +65,10 @@ describe('atob', function () {
         it('= throws',     throws('='));
         it('Z=A= throws',  throws('Z=A='));
         it('ZGF- throws',  throws('ZGF-'));
+        it('ASCII whitespace', is(Base64.atobPolyfill('\tZ\nG\fE\r= '), 'da'));
+        it('ZG\\u00a0E= throws', throws('ZG E='));
+        it('ZG\\vE= throws',     throws('ZG\vE='));
+        it('ZG\\u3000E= throws', throws('ZG　E='));
         // https://github.com/dankogai/js-base64/issues/200
         it('8,000,000 characters', function () {
             var bin = Base64.atobPolyfill(new Array(2e6 + 1).join('AAAA'));

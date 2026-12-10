@@ -6,6 +6,11 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+### Fixed
+
+- `atobPolyfill()` now throws on non-ASCII whitespace such as U+00A0 and on
+  U+000B, like `atob()`.  It skipped any whitespace `\s` matches before.
+
 ## [3.9.8] - 2026-11-28
 
 ### Changed
