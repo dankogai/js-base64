@@ -5,7 +5,7 @@
  * http://visionmedia.github.com/mocha/
  */
 
-import { extendString } from '../base64.mjs'
+import { extendString, utob } from '../base64.mjs'
 import assert from 'assert';
 
 var is = function (a, e, m) {
@@ -27,4 +27,8 @@ describe('ES6 String', function () {
     it('.toBase64URI', is('小飼弾'.toBase64URI(), '5bCP6aO85by-'));
     it('.fromBase64', is('5bCP6aO85by+'.fromBase64(), '小飼弾'));
     it('.fromBase64', is('5bCP6aO85by-'.fromBase64(), '小飼弾'));
+});
+
+describe('ES6 utob', function () {
+    it('lone surrogate', is(utob('\uD800'), '\xEF\xBF\xBD'));
 });
