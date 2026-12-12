@@ -6,6 +6,8 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+## [3.9.10] - 2026-12-12
+
 ### Fixed
 
 - `utob()` now encodes a lone surrogate as U+FFFD (`EF BF BD`), like
@@ -339,7 +341,8 @@ touched documentation, tests or CI are omitted.
 
 See the [commit history](https://github.com/dankogai/js-base64/commits/main).
 
-[Unreleased]: https://github.com/dankogai/js-base64/compare/v3.9.9...HEAD
+[Unreleased]: https://github.com/dankogai/js-base64/compare/v3.9.10...HEAD
+[3.9.10]: https://github.com/dankogai/js-base64/releases/tag/v3.9.10
 [3.9.9]: https://github.com/dankogai/js-base64/releases/tag/v3.9.9
 [3.9.8]: https://github.com/dankogai/js-base64/releases/tag/v3.9.8
 [3.9.7]: https://github.com/dankogai/js-base64/releases/tag/v3.9.7

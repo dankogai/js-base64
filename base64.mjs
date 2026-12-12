@@ -9,7 +9,7 @@
  *
  * @author Dan Kogai (https://github.com/dankogai)
  */
-const version = '3.9.9';
+const version = '3.9.10';
 /**
  * @deprecated use lowercase `version`.
  */
