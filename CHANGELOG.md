@@ -6,6 +6,13 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+### Fixed
+
+- `utob()` now encodes a lone surrogate as U+FFFD (`EF BF BD`), like
+  `TextEncoder` does, and so does `encode()` on platforms without
+  `TextEncoder`.  They emitted the surrogate itself as 3 bytes (`ED A0 80`
+  for U+D800) before, which is not valid UTF-8.
+
 ## [3.9.9] - 2026-12-11
 
 ### Fixed

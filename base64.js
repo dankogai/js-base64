@@ -93,6 +93,9 @@
   var cb_utob = function (c) {
       if (c.length < 2) {
           var cc = c.charCodeAt(0);
+          // a lone surrogate becomes U+FFFD, as TextEncoder does
+          if (cc >= 0xD800 && cc <= 0xDFFF)
+              cc = 0xFFFD;
           return cc < 0x80 ? c
               : cc < 0x800 ? (_fromCC(0xc0 | (cc >>> 6))
                   + _fromCC(0x80 | (cc & 0x3f)))
