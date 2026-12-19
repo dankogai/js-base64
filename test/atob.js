@@ -95,8 +95,23 @@ describe('atob', function () {
             it('isValid ' + JSON.stringify(asc) + ' is false',
                is(Base64.isValid(asc), false));
         });
-        it("atob('-_-_') throws", throws(Base64.atob, '-_-_'));
-        it("atob('aGVsbG8$%^') throws", throws(Base64.atob, 'aGVsbG8$%^'));
+        // native atob throws a DOMException, not a TypeError
+        var atobThrows = function (asc) {
+            return function () {
+                assert.throws(function () { Base64.atob(asc) });
+            };
+        };
+        it("atob('-_-_') throws", atobThrows('-_-_'));
+        it("atob('aGVsbG8$%^') throws", atobThrows('aGVsbG8$%^'));
+        // /=+$/ took a minute on this
+        it('a long run of = is rejected quickly', function () {
+            var asc = new Array(1e6 + 1).join('=') + 'A';
+            assert.equal(Base64.isValid(asc), false);
+            assert.throws(function () { Base64.decode(asc) }, TypeError);
+            assert.throws(function () { Base64.toUint8Array(asc) }, TypeError);
+        });
+        it("isValid('Z A=') is false", is(Base64.isValid('Z A='), false));
+        it("isValid('Z A==') is true", is(Base64.isValid('Z A=='), true));
         it('decode URL-safe', is(Base64.decode('5bCP6aO85by-'), '小飼弾'));
         it('decode ASCII whitespace', is(Base64.decode('\tZG\nE= '), 'da'));
     });

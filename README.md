@@ -110,7 +110,9 @@ Base64.decode(      '5bCP6aO85by-');// 小飼弾
 Base64.isValid(0);      // false: 0 is not string
 Base64.isValid('');     // true: a valid Base64-encoded empty byte
 Base64.isValid('ZA=='); // true: a valid Base64-encoded 'd'
-Base64.isValid('Z A='); // true: whitespaces are okay
+Base64.isValid('Z A=='); // true: whitespaces are okay
+Base64.isValid('ZA=');  // false: wrong padding
+Base64.isValid('ZA*=='); // false: no characters outside the alphabet
 Base64.isValid('ZA');   // true: padding ='s can be omitted
 Base64.isValid('Z');    // false: a single character can't encode a byte
 Base64.isValid('++');   // true: can be non URL-safe
@@ -142,6 +144,9 @@ Base64.toUint8Array('-_8');         // Uint8Array [251, 255]
 
 `Base64.decode()` and `Base64.toUint8Array()` accept both alphabets, with or
 without padding. Use `decode()` for UTF-8 text and `toUint8Array()` for bytes.
+Since 3.9.11 they throw a `TypeError` on anything `Base64.isValid()` rejects,
+where they used to strip the offending characters. ASCII whitespace such as
+line breaks is still skipped.
 Encoded output has no line wrapping; MIME or PEM line wrapping is not added.
 
 ### Built-in Extensions

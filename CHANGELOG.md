@@ -8,13 +8,18 @@ touched documentation, tests or CI are omitted.
 
 ### Fixed
 
-- `decode()`, `toUint8Array()` and `atob()` no longer silently strip
-  characters outside the Base64 alphabet; malformed input now throws a
-  `TypeError`, like `atob()` and `atobPolyfill()` already did.  Standard
-  and URL-safe alphabets must not be mixed, and misplaced or excess
-  padding is rejected.  `isValid()` now agrees with what `decode()`
-  accepts: it returns `false` for non-ASCII whitespace such as U+000B
-  and for inputs like `'ZA='` (GHSA-x596-vp4f-f58g).
+- `decode()` and `toUint8Array()` no longer silently strip characters
+  outside the Base64 alphabet: malformed input now throws a `TypeError`.
+  Standard and URL-safe alphabets must not be mixed, and misplaced or
+  excess padding is rejected.  ASCII whitespace is still skipped
+  (GHSA-x596-vp4f-f58g).
+- `atob()` no longer strips them either.  It throws what the platform's
+  `atob()` throws, a `DOMException` where it is native.
+- `isValid()` now agrees with what `decode()` accepts: it returns `false`
+  for non-ASCII whitespace such as U+000B and for inputs like `'ZA='`.
+
+Code that relied on stray characters being stripped has to clean its input
+before decoding.
 
 ## [3.9.10] - 2026-12-12
 

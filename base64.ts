@@ -215,13 +215,14 @@ const _unURI = (a: string) => {
     // outside the (standard or URL-safe) alphabet instead of
     // silently stripping it (GHSA-x596-vp4f-f58g)
     const s = a.replace(/[\t\n\f\r ]+/g, '');
-    if (/[^A-Za-z0-9+\/=\-_]/.test(s)
-        || (/[+\/]/.test(s) && /[-_]/.test(s)))
-        throw new TypeError('malformed base64.');
-    const pad = s.length - s.replace(/=+$/, '').length;
-    const data = s.slice(0, s.length - pad), rem = data.length & 3;
-    if (data.includes('=') || rem === 1 || pad > 2
-        || (pad && pad + rem !== 4))
+    // the padding is taken off by hand: /=+$/ takes quadratic time on a
+    // long run of '=' that is not at the end
+    const pad = s.slice(-2) === '==' ? 2 : s.slice(-1) === '=' ? 1 : 0;
+    const data = pad ? s.slice(0, -pad) : s, rem = data.length & 3;
+    // any '=' left in data, a third one at the end included, is rejected
+    if (/[^A-Za-z0-9+\/\-_]/.test(data)
+        || (/[+\/]/.test(data) && /[-_]/.test(data))
+        || rem === 1 || (pad && pad + rem !== 4))
         throw new TypeError('malformed base64.');
     return data.replace(/[-_]/g, (m0) => m0 == '-' ? '+' : '/');
 };
