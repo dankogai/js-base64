@@ -6,6 +6,8 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+## [3.9.11] - 2026-12-19
+
 ### Fixed
 
 - `decode()` and `toUint8Array()` no longer silently strip characters
@@ -356,7 +358,8 @@ before decoding.
 
 See the [commit history](https://github.com/dankogai/js-base64/commits/main).
 
-[Unreleased]: https://github.com/dankogai/js-base64/compare/v3.9.10...HEAD
+[Unreleased]: https://github.com/dankogai/js-base64/compare/v3.9.11...HEAD
+[3.9.11]: https://github.com/dankogai/js-base64/releases/tag/v3.9.11
 [3.9.10]: https://github.com/dankogai/js-base64/releases/tag/v3.9.10
 [3.9.9]: https://github.com/dankogai/js-base64/releases/tag/v3.9.9
 [3.9.8]: https://github.com/dankogai/js-base64/releases/tag/v3.9.8
