@@ -26,7 +26,6 @@ const b64tab = ((a) => {
 const _fromCC = String.fromCharCode.bind(String);
 const _mkUriSafe = (src) => src
     .replace(/=/g, '').replace(/[+\/]/g, (m0) => m0 == '+' ? '-' : '_');
-const _tidyB64 = (s) => s.replace(/[^A-Za-z0-9\+\/]/g, '');
 /**
  * polyfill version of `btoa`
  */
@@ -187,10 +186,9 @@ const atobPolyfill = (asc) => {
  * @param {String} asc Base64-encoded string
  * @returns {string} binary string
  */
-const _atob = typeof atob === 'function' ? (asc) => atob(_tidyB64(asc))
+const _atob = typeof atob === 'function' ? (asc) => atob(asc)
     : atobPolyfill;
-const _atobTidied = typeof atob === 'function' ? (asc) => atob(asc)
-    : atobPolyfill;
+const _atobTidied = _atob;
 //
 const _toUint8Array = typeof Uint8Array.fromBase64 === 'function'
     ? (a) => Uint8Array.fromBase64(a) : (a) => {
@@ -207,7 +205,21 @@ const toUint8Array = (a) => _toUint8Array(_unURI(a));
 const _decode = _TD
     ? (a) => _TD.decode(_toUint8Array(a))
     : (a) => btou(_atobTidied(a));
-const _unURI = (a) => _tidyB64(a.replace(/[-_]/g, (m0) => m0 == '-' ? '+' : '/'));
+const _unURI = (a) => {
+    // like atob, skip ASCII whitespace only; reject anything else
+    // outside the (standard or URL-safe) alphabet instead of
+    // silently stripping it (GHSA-x596-vp4f-f58g)
+    const s = a.replace(/[\t\n\f\r ]+/g, '');
+    if (/[^A-Za-z0-9+\/=\-_]/.test(s)
+        || (/[+\/]/.test(s) && /[-_]/.test(s)))
+        throw new TypeError('malformed base64.');
+    const pad = s.length - s.replace(/=+$/, '').length;
+    const data = s.slice(0, s.length - pad), rem = data.length & 3;
+    if (data.includes('=') || rem === 1 || pad > 2
+        || (pad && pad + rem !== 4))
+        throw new TypeError('malformed base64.');
+    return data.replace(/[-_]/g, (m0) => m0 == '-' ? '+' : '/');
+};
 /**
  * converts a Base64 string to a UTF-8 string.
  * @param {String} src Base64 string.  Both normal and URL-safe are supported
@@ -221,11 +233,13 @@ const decode = (src) => _decode(_unURI(src));
 const isValid = (src) => {
     if (typeof src !== 'string')
         return false;
-    const s = src.replace(/\s+/g, '').replace(/={0,2}$/, '');
-    // a data length of 4n+1 cannot encode a whole number of bytes (#197)
-    if (s.length % 4 === 1)
+    try {
+        _unURI(src);
+        return true;
+    }
+    catch {
         return false;
-    return !/[^\s0-9a-zA-Z\+/]/.test(s) || !/[^\s0-9a-zA-Z\-_]/.test(s);
+    }
 };
 //
 const _noEnum = (v) => {
