@@ -40,7 +40,6 @@
   var _fromCC = String.fromCharCode.bind(String);
   var _mkUriSafe = function (src) { return src
       .replace(/=/g, '').replace(/[+\/]/g, function (m0) { return m0 == '+' ? '-' : '_'; }); };
-  var _tidyB64 = function (s) { return s.replace(/[^A-Za-z0-9\+\/]/g, ''); };
   /**
    * polyfill version of `btoa`
    */
@@ -207,10 +206,9 @@
    * @param {String} asc Base64-encoded string
    * @returns {string} binary string
    */
-  var _atob = typeof atob === 'function' ? function (asc) { return atob(_tidyB64(asc)); }
+  var _atob = typeof atob === 'function' ? function (asc) { return atob(asc); }
       : atobPolyfill;
-  var _atobTidied = typeof atob === 'function' ? function (asc) { return atob(asc); }
-      : atobPolyfill;
+  var _atobTidied = _atob;
   //
   var _toUint8Array = typeof Uint8Array.fromBase64 === 'function'
       ? function (a) { return Uint8Array.fromBase64(a); } : function (a) {
@@ -228,7 +226,19 @@
       ? function (a) { return _TD.decode(_toUint8Array(a)); }
       : function (a) { return btou(_atobTidied(a)); };
   var _unURI = function (a) {
-      return _tidyB64(a.replace(/[-_]/g, function (m0) { return m0 == '-' ? '+' : '/'; }));
+      // like atob, skip ASCII whitespace only; reject anything else
+      // outside the (standard or URL-safe) alphabet instead of
+      // silently stripping it (GHSA-x596-vp4f-f58g)
+      var s = a.replace(/[\t\n\f\r ]+/g, '');
+      if (/[^A-Za-z0-9+\/=\-_]/.test(s)
+          || (/[+\/]/.test(s) && /[-_]/.test(s)))
+          throw new TypeError('malformed base64.');
+      var pad = s.length - s.replace(/=+$/, '').length;
+      var data = s.slice(0, s.length - pad), rem = data.length & 3;
+      if (data.includes('=') || rem === 1 || pad > 2
+          || (pad && pad + rem !== 4))
+          throw new TypeError('malformed base64.');
+      return data.replace(/[-_]/g, function (m0) { return m0 == '-' ? '+' : '/'; });
   };
   /**
    * converts a Base64 string to a UTF-8 string.
@@ -243,11 +253,13 @@
   var isValid = function (src) {
       if (typeof src !== 'string')
           return false;
-      var s = src.replace(/\s+/g, '').replace(/={0,2}$/, '');
-      // a data length of 4n+1 cannot encode a whole number of bytes (#197)
-      if (s.length % 4 === 1)
+      try {
+          _unURI(src);
+          return true;
+      }
+      catch (_a) {
           return false;
-      return !/[^\s0-9a-zA-Z\+/]/.test(s) || !/[^\s0-9a-zA-Z\-_]/.test(s);
+      }
   };
   //
   var _noEnum = function (v) {

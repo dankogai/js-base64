@@ -6,6 +6,16 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+### Fixed
+
+- `decode()`, `toUint8Array()` and `atob()` no longer silently strip
+  characters outside the Base64 alphabet; malformed input now throws a
+  `TypeError`, like `atob()` and `atobPolyfill()` already did.  Standard
+  and URL-safe alphabets must not be mixed, and misplaced or excess
+  padding is rejected.  `isValid()` now agrees with what `decode()`
+  accepts: it returns `false` for non-ASCII whitespace such as U+000B
+  and for inputs like `'ZA='` (GHSA-x596-vp4f-f58g).
+
 ## [3.9.10] - 2026-12-12
 
 ### Fixed

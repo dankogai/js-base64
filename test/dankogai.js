@@ -52,7 +52,7 @@ describe('isValid', function () {
     it('ZGFuA', is(Base64.isValid('ZGFuA'), false));
     it('ZA', is(Base64.isValid('ZA'), true));
     it('ZGE', is(Base64.isValid('ZGE'), true));
-    it('ZA=', is(Base64.isValid('ZA='), true));
+    it('ZA=', is(Base64.isValid('ZA='), false));
     it('ZA==', is(Base64.isValid('ZA=='), true));
     it('++', is(Base64.isValid('++'), true));
     it('+-', is(Base64.isValid('+-'), false));

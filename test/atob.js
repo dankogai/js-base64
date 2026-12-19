@@ -78,4 +78,27 @@ describe('atob', function () {
         it('a bad character after 8,000,000 throws', throws(new Array(2e6 + 1).join('AAAA') + '*A=='));
     });
 
+    // GHSA-x596-vp4f-f58g: invalid characters are rejected, not stripped
+    describe('strict', function () {
+        var throws = function (fn, asc) {
+            return function () {
+                assert.throws(function () { fn(asc) }, TypeError);
+            };
+        };
+        var bad = ['!!!aGVsbG8=!!!', 'aGVsbG8$%^', 'aGVs\x0bbG8=',
+                   'aGVsbG8===', 'aGV=sbG8', '5bCP6aO85by+-'];
+        bad.forEach(function (asc) {
+            it('decode ' + JSON.stringify(asc) + ' throws',
+               throws(Base64.decode, asc));
+            it('toUint8Array ' + JSON.stringify(asc) + ' throws',
+               throws(Base64.toUint8Array, asc));
+            it('isValid ' + JSON.stringify(asc) + ' is false',
+               is(Base64.isValid(asc), false));
+        });
+        it("atob('-_-_') throws", throws(Base64.atob, '-_-_'));
+        it("atob('aGVsbG8$%^') throws", throws(Base64.atob, 'aGVsbG8$%^'));
+        it('decode URL-safe', is(Base64.decode('5bCP6aO85by-'), '小飼弾'));
+        it('decode ASCII whitespace', is(Base64.decode('\tZG\nE= '), 'da'));
+    });
+
 });
