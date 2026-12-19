@@ -10,6 +10,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # the job only checks out the code and runs the tests
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
