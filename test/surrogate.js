@@ -42,3 +42,21 @@ describe('utob lone surrogates', function () {
     it('U+10000', is('\uD800\uDC00', '\xF0\x90\x80\x80', '8JCAgA=='));
     it('U+10FFFF', is('\uDBFF\uDFFF', '\xF4\x8F\xBF\xBF', '9I+/vw=='));
 });
+
+// Like TextDecoder, btou replaces invalid UTF-8 sequences with U+FFFD
+// instead of decoding overlong forms, encoded surrogates, or code
+// points above U+10FFFF to bogus code points.
+describe('btou invalid UTF-8', function () {
+    var is = function (bin, s) {
+        return function () { assert.equal(Base64.btou(bin), s); };
+    };
+    it('overlong NUL', is('\xC0\x80', '\uFFFD\uFFFD'));
+    it('overlong 3-byte', is('\xE0\x80\x80', '\uFFFD\uFFFD\uFFFD'));
+    it('encoded surrogate', is('\xED\xA0\x80', '\uFFFD\uFFFD\uFFFD'));
+    it('above U+10FFFF', is('\xF4\x90\x80\x80', '\uFFFD\uFFFD\uFFFD\uFFFD'));
+    it('invalid lead byte', is('\xF5\x80\x80\x80', '\uFFFD\uFFFD\uFFFD\uFFFD'));
+    it('stray continuation byte', is('\x80', '\uFFFD'));
+    it('truncated sequence', is('\xE2\x82', '\uFFFD'));
+    it('bad continuation keeps the next char', is('a\xC3(b', 'a\uFFFD(b'));
+    it('valid sequences still decode', is('\xC3\xA9\xE2\x82\xAC\xF0\x9F\x98\x80', '\u00E9\u20AC\uD83D\uDE00'));
+});
