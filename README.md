@@ -1,5 +1,6 @@
 [![CI via GitHub Actions](https://github.com/dankogai/js-base64/actions/workflows/node.js.yml/badge.svg)](https://github.com/dankogai/js-base64/actions/workflows/node.js.yml)
 [![CI on bun](https://github.com/dankogai/js-base64/actions/workflows/bun.yml/badge.svg)](https://github.com/dankogai/js-base64/actions/workflows/bun.yml)
+[![Socket Badge](https://badge.socket.dev/npm/package/js-base64)](https://socket.dev/npm/package/js-base64)
 
 # base64.js
 
