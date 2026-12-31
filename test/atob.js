@@ -66,6 +66,10 @@ describe('atob', function () {
         it('Z=A= throws',  throws('Z=A='));
         it('ZGF- throws',  throws('ZGF-'));
         it('ASCII whitespace', is(Base64.atobPolyfill('\tZ\nG\fE\r= '), 'da'));
+        // like atob, it converts its argument to a string
+        it('1234', is(Base64.atobPolyfill(1234), '\xd7m\xf8'));
+        it('null', is(Base64.atobPolyfill(null), '\x9e\xe9e'));
+        it('true', is(Base64.atobPolyfill(true), '\xb6\xbb\x9e'));
         it('ZG\\u00a0E= throws', throws('ZG E='));
         it('ZG\\vE= throws',     throws('ZG\vE='));
         it('ZG\\u3000E= throws', throws('ZG　E='));

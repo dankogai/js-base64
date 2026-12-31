@@ -210,6 +210,8 @@
    */
   var atobPolyfill = function (asc) {
       // console.log('polyfilled');
+      // like atob, convert the argument to a string
+      asc = '' + asc;
       // like atob, skip ASCII whitespace only
       asc = asc.replace(/[\t\n\f\r ]+/g, '');
       // checked by hand: a regexp that matches the whole string overflows
