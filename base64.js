@@ -142,24 +142,46 @@
   // This trick is found broken https://github.com/dankogai/js-base64/issues/130
   // const btou = (src: string) => decodeURIComponent(escape(src));
   // reverting good old fationed regexp
-  var re_btou = /[\xC0-\xDF][\x80-\xBF]|[\xE0-\xEF][\x80-\xBF]{2}|[\xF0-\xF7][\x80-\xBF]{3}/g;
-  var cb_btou = function (cccc) {
-      switch (cccc.length) {
-          case 4:
-              var cp = ((0x07 & cccc.charCodeAt(0)) << 18)
-                  | ((0x3f & cccc.charCodeAt(1)) << 12)
-                  | ((0x3f & cccc.charCodeAt(2)) << 6)
-                  | (0x3f & cccc.charCodeAt(3)), offset = cp - 0x10000;
-              return (_fromCC((offset >>> 10) + 0xD800)
-                  + _fromCC((offset & 0x3FF) + 0xDC00));
-          case 3:
-              return _fromCC(((0x0f & cccc.charCodeAt(0)) << 12)
-                  | ((0x3f & cccc.charCodeAt(1)) << 6)
-                  | (0x3f & cccc.charCodeAt(2)));
-          default:
-              return _fromCC(((0x1f & cccc.charCodeAt(0)) << 6)
-                  | (0x3f & cccc.charCodeAt(1)));
+  // Like TextDecoder, btou replaces each invalid UTF-8 sequence (overlong
+  // forms, UTF-8-encoded surrogates, code points above U+10FFFF, stray or
+  // truncated continuation bytes) with U+FFFD, consuming the maximal valid
+  // prefix of the sequence, instead of decoding it to a bogus code point.
+  // Only runs of the bytes 80 to FF are decoded.  A multi-byte sequence has
+  // no other byte in it, and the regexp skips ASCII far faster than a loop.
+  var re_btou = /[\x80-\xFF]+/g;
+  var cb_btou = function (b) {
+      var u = '';
+      for (var i = 0; i < b.length;) {
+          var c0 = b.charCodeAt(i);
+          var len = c0 >= 0xc2 && c0 <= 0xdf ? 2
+              : c0 >= 0xe0 && c0 <= 0xef ? 3
+                  : c0 >= 0xf0 && c0 <= 0xf4 ? 4 : 0;
+          if (!len) {
+              u += '\uFFFD';
+              i++;
+              continue;
+          }
+          // the second byte has a narrower range for E0, ED, F0 and F4
+          var lo = c0 === 0xe0 ? 0xa0 : c0 === 0xf0 ? 0x90 : 0x80;
+          var hi = c0 === 0xed ? 0x9f : c0 === 0xf4 ? 0x8f : 0xbf;
+          var cp = c0 & (0x7f >> len), valid = 1;
+          while (valid < len && i + valid < b.length) {
+              var c = b.charCodeAt(i + valid);
+              if (c < (valid === 1 ? lo : 0x80) || c > (valid === 1 ? hi : 0xbf))
+                  break;
+              cp = (cp << 6) | (c & 0x3f);
+              valid++;
+          }
+          if (valid < len) {
+              u += '\uFFFD';
+              i += valid;
+              continue;
+          }
+          i += len;
+          u += cp < 0x10000 ? _fromCC(cp)
+              : _fromCC(((cp - 0x10000) >>> 10) + 0xd800, ((cp - 0x10000) & 0x3ff) + 0xdc00);
       }
+      return u;
   };
   /**
    * @deprecated should have been internal use only.

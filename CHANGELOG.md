@@ -6,6 +6,13 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+### Fixed
+
+- `btou()` now replaces invalid UTF-8 (overlong forms, encoded surrogates,
+  code points above U+10FFFF, stray or truncated bytes) with U+FFFD, like
+  `TextDecoder` does, and so does `decode()` on platforms without
+  `TextDecoder`.  They were decoded to bogus characters before ([#204]).
+
 ## [3.9.11] - 2026-12-19
 
 ### Fixed
@@ -408,6 +415,7 @@ See the [commit history](https://github.com/dankogai/js-base64/commits/main).
 [2.6.1]: https://github.com/dankogai/js-base64/releases/tag/2.6.1
 [2.6.0]: https://github.com/dankogai/js-base64/releases/tag/2.6.0
 
+[#204]: https://github.com/dankogai/js-base64/issues/204
 [#200]: https://github.com/dankogai/js-base64/issues/200
 [#198]: https://github.com/dankogai/js-base64/issues/198
 [#197]: https://github.com/dankogai/js-base64/issues/197
