@@ -123,20 +123,17 @@ const encodeURI = (src: string) => encode(src, true);
 // This trick is found broken https://github.com/dankogai/js-base64/issues/130
 // const btou = (src: string) => decodeURIComponent(escape(src));
 // reverting good old fationed regexp
-/**
- * @deprecated should have been internal use only.
- * @param {string} src UTF-16 string
- * @returns {string} UTF-8 string
- */
 // Like TextDecoder, btou replaces each invalid UTF-8 sequence (overlong
 // forms, UTF-8-encoded surrogates, code points above U+10FFFF, stray or
 // truncated continuation bytes) with U+FFFD, consuming the maximal valid
 // prefix of the sequence, instead of decoding it to a bogus code point.
-const btou = (b: string) => {
+// Only runs of the bytes 80 to FF are decoded.  A multi-byte sequence has
+// no other byte in it, and the regexp skips ASCII far faster than a loop.
+const re_btou = /[\x80-\xFF]+/g;
+const cb_btou = (b: string) => {
     let u = '';
     for (let i = 0; i < b.length;) {
         const c0 = b.charCodeAt(i);
-        if (c0 < 0x80 || c0 > 0xff) { u += b[i++]; continue; }
         const len = c0 >= 0xc2 && c0 <= 0xdf ? 2
             : c0 >= 0xe0 && c0 <= 0xef ? 3
             : c0 >= 0xf0 && c0 <= 0xf4 ? 4 : 0;
@@ -159,6 +156,12 @@ const btou = (b: string) => {
     }
     return u;
 };
+/**
+ * @deprecated should have been internal use only.
+ * @param {string} src UTF-16 string
+ * @returns {string} UTF-8 string
+ */
+const btou = (b: string) => b.replace(re_btou, cb_btou);
 /**
  * polyfill version of `atob`
  */
