@@ -6,6 +6,8 @@ touched documentation, tests or CI are omitted.
 
 ## [Unreleased]
 
+## [3.9.12] - 2026-12-31
+
 ### Fixed
 
 - `btou()` now replaces invalid UTF-8 (overlong forms, encoded surrogates,
@@ -376,7 +378,8 @@ before decoding.
 
 See the [commit history](https://github.com/dankogai/js-base64/commits/main).
 
-[Unreleased]: https://github.com/dankogai/js-base64/compare/v3.9.11...HEAD
+[Unreleased]: https://github.com/dankogai/js-base64/compare/v3.9.12...HEAD
+[3.9.12]: https://github.com/dankogai/js-base64/releases/tag/v3.9.12
 [3.9.11]: https://github.com/dankogai/js-base64/releases/tag/v3.9.11
 [3.9.10]: https://github.com/dankogai/js-base64/releases/tag/v3.9.10
 [3.9.9]: https://github.com/dankogai/js-base64/releases/tag/v3.9.9
