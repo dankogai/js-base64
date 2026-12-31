@@ -78,6 +78,18 @@ describe('atob', function () {
         it('a bad character after 8,000,000 throws', throws(new Array(2e6 + 1).join('AAAA') + '*A=='));
     });
 
+    // like btoa, it converts its argument to a string
+    describe('btoaPolyfill', function () {
+        it('123',       is(Base64.btoaPolyfill(123),       'MTIz'));
+        it('0',         is(Base64.btoaPolyfill(0),         'MA=='));
+        it('true',      is(Base64.btoaPolyfill(true),      'dHJ1ZQ=='));
+        it('null',      is(Base64.btoaPolyfill(null),      'bnVsbA=='));
+        it('undefined', is(Base64.btoaPolyfill(undefined), 'dW5kZWZpbmVk'));
+        it('a character above U+00FF throws', function () {
+            assert.throws(function () { Base64.btoaPolyfill('a\u0100') }, TypeError);
+        });
+    });
+
     // GHSA-x596-vp4f-f58g: invalid characters are rejected, not stripped
     describe('strict', function () {
         var throws = function (fn, asc) {

@@ -177,6 +177,10 @@ u8s.toBase64URI();  // 'ZGFua29nYWk'
 u8s.toBase64URL();  // 'ZGFua29nYWk' an alias of .toBase64URI()
 ```
 
+`Uint8Array.prototype.toBase64` is [standard] now, and `Base64.extendUint8Array()` still replaces it.  Since 3.9.12 the replacement reads an options object such as `{ alphabet: 'base64url' }` the way the standard method does, so code written for the standard keeps working.  Only an argument that is not an object, as in `u8s.toBase64(true)`, means URL-safe.
+
+[standard]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toBase64
+
 ```javascript
 // extend all at once
 Base64.extendBuiltins()

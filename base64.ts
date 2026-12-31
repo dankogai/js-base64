@@ -32,6 +32,8 @@ const _mkUriSafe = (src: string) => src
  */
 const btoaPolyfill = (bin: string) => {
     // console.log('polyfilled');
+    // like btoa, convert the argument to a string
+    bin = '' + bin;
     let u32, c0, c1, c2, asc = '';
     const pad = bin.length % 3;
     for (let i = 0; i < bin.length;) {
@@ -65,13 +67,27 @@ const _fromUint8Array: (u8a: Uint8Array) => string =
             }
             return _btoa(strs.join(''));
         };
+// Native toBase64 takes nothing but a Uint8Array while the fallback took
+// anything with .subarray, so check the argument here, on every platform.
+// The tag is used instead of instanceof to accept arrays of other realms.
+const _toString = Object.prototype.toString;
+const _asUint8Array = (u8a: Uint8Array | Uint8ClampedArray): Uint8Array => {
+    const tag = _toString.call(u8a);
+    if (tag === '[object Uint8Array]') return u8a as Uint8Array;
+    // the same bytes; ImageData.data of a canvas is one of these
+    if (tag === '[object Uint8ClampedArray]')
+        return new Uint8Array(u8a.buffer, u8a.byteOffset, u8a.length);
+    throw new TypeError('Uint8Array expected');
+};
 /**
  * converts a Uint8Array to a Base64 string.
  * @param {boolean} [urlsafe] URL-and-filename-safe a la RFC4648 §5
  * @returns {string} Base64 string
  */
-const fromUint8Array = (u8a: Uint8Array, urlsafe = false) =>
-    urlsafe ? _mkUriSafe(_fromUint8Array(u8a)) : _fromUint8Array(u8a);
+const fromUint8Array = (u8a: Uint8Array | Uint8ClampedArray, urlsafe = false) => {
+    const asc = _fromUint8Array(_asUint8Array(u8a));
+    return urlsafe ? _mkUriSafe(asc) : asc;
+};
 // This trick is found broken https://github.com/dankogai/js-base64/issues/130
 // const utob = (src: string) => unescape(encodeURIComponent(src));
 // reverting good old fationed regexp
@@ -275,7 +291,19 @@ const extendUint8Array = function () {
     const _add = (name: string, body: (arg?: any) => any) => Object.defineProperty(
         Uint8Array.prototype, name, _noEnum(body)
     );
-    _add('toBase64', function (this: Uint8Array, urlsafe: boolean) { return fromUint8Array(this, urlsafe) });
+    // Uint8Array.prototype.toBase64 is standard now and takes an options
+    // object, so an object is read like the standard method reads it.
+    // Anything else keeps meaning `urlsafe`.
+    _add('toBase64', function (this: Uint8Array, opts?: any) {
+        if (Object(opts) !== opts) return fromUint8Array(this, opts);
+        const alphabet = opts.alphabet === undefined ? 'base64' : opts.alphabet;
+        if (alphabet !== 'base64' && alphabet !== 'base64url')
+            throw new TypeError('alphabet must be "base64" or "base64url"');
+        let asc = fromUint8Array(this);
+        if (alphabet === 'base64url')
+            asc = asc.replace(/[+\/]/g, (m0) => m0 == '+' ? '-' : '_');
+        return opts.omitPadding ? asc.replace(/=/g, '') : asc;
+    });
     _add('toBase64URI', function (this: Uint8Array) { return fromUint8Array(this, true) });
     _add('toBase64URL', function (this: Uint8Array) { return fromUint8Array(this, true) });
 };

@@ -12,6 +12,17 @@ touched documentation, tests or CI are omitted.
   code points above U+10FFFF, stray or truncated bytes) with U+FFFD, like
   `TextDecoder` does, and so does `decode()` on platforms without
   `TextDecoder`.  They were decoded to bogus characters before ([#204]).
+- `fromUint8Array()` takes the same arguments on every platform: a
+  `Uint8Array` or a `Uint8ClampedArray`, and anything else throws a
+  `TypeError`.  Since 3.9.1 a `Uint8ClampedArray` threw where
+  `Uint8Array.prototype.toBase64` is native, and a `DataView` or an
+  `ArrayBuffer` silently gave `''` where it is not.
+- `btoaPolyfill()` converts its argument to a string, like `btoa()` does.
+  `btoaPolyfill(123)` returned `''`.
+- After `extendUint8Array()`, `toBase64()` reads an options object the way
+  the now standard `Uint8Array.prototype.toBase64` does.  Any object used
+  to mean URL-safe, so `toBase64({ alphabet: 'base64' })` gave URL-safe
+  output.  A non-object argument still means URL-safe.
 
 ## [3.9.11] - 2026-12-19
 

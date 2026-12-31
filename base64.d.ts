@@ -29,7 +29,7 @@ declare const _btoa: (bin: string) => string;
  * @param {boolean} [urlsafe] URL-and-filename-safe a la RFC4648 §5
  * @returns {string} Base64 string
  */
-declare const fromUint8Array: (u8a: Uint8Array, urlsafe?: boolean) => string;
+declare const fromUint8Array: (u8a: Uint8Array | Uint8ClampedArray, urlsafe?: boolean) => string;
 /**
  * @deprecated should have been internal use only.
  * @param {string} src UTF-8 string
@@ -107,7 +107,7 @@ declare const gBase64: {
     btou: (b: string) => string;
     decode: (src: string) => string;
     isValid: (src: unknown) => boolean;
-    fromUint8Array: (u8a: Uint8Array, urlsafe?: boolean) => string;
+    fromUint8Array: (u8a: Uint8Array | Uint8ClampedArray, urlsafe?: boolean) => string;
     toUint8Array: (a: string) => Uint8ArrayBuffer;
     extendString: () => void;
     extendUint8Array: () => void;
